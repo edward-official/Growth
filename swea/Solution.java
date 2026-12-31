@@ -1,103 +1,90 @@
 import java.io.*;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.StringTokenizer;
 
 public class Solution {
 
-    private static final int N_TC = 10;
+    private static int doCrossWay(int[][] board, int n, int m, int r, int c) {
+        int rv = -board[r][c];
 
-    private static StringBuilder stringBuilder = new StringBuilder();
+        int openingR = Math.max(r - m + 1, 0);
+        int closingR = Math.min(r + m - 1, n - 1);
 
-    private static List<List<String>> parseIns(int nIns, String compIns) {
-        List<List<String>> rv = new ArrayList<>();
+        for (int rIdx = openingR; rIdx <= closingR; rIdx++) {
+            rv += board[rIdx][c];
+        }
 
-        StringTokenizer tokenizer = new StringTokenizer(compIns);
+        int openingC = Math.max(c - m + 1, 0);
+        int closingC = Math.min(c + m - 1, n - 1);
 
-        for (int insIdx = 0; insIdx < nIns; insIdx++) {
-            List<String> ins = new ArrayList<>();
-            rv.add(ins);
+        for (int cIdx = openingC; cIdx <= closingC; cIdx++) {
+            rv += board[r][cIdx];
+        }
 
-            String insCode = tokenizer.nextToken();
-            ins.add(insCode);
+        return rv;
+    }
 
-            if (insCode.equals("I")) {
-                String idxToken = tokenizer.nextToken();
-                ins.add(idxToken);
+    private static boolean isGood(int n, int r, int c) {
+        if (r < 0 || r >= n) return false;
+        if (c < 0 || c >= n) return false;
+        return true;
+    }
 
-                String nToken = tokenizer.nextToken();
-                ins.add(nToken);
+    private static int doDiagWay(int[][] board, int n, int m, int r, int c) {
+        int rv = board[r][c];
 
-                int n = Integer.parseInt(nToken);
-                for (int itemIdx = 0; itemIdx < n; itemIdx++) {
-                    ins.add(tokenizer.nextToken());
-                }
-            }
-            if (insCode.equals("D")) {
-                String idxToken = tokenizer.nextToken();
-                ins.add(idxToken);
+        for (int distance = 1; distance < m; distance++) {
+            if (isGood(n, r + distance, c + distance)) rv += board[r + distance][c + distance];
+            if (isGood(n, r + distance, c - distance)) rv += board[r + distance][c - distance];
+            if (isGood(n, r - distance, c + distance)) rv += board[r - distance][c + distance];
+            if (isGood(n, r - distance, c - distance)) rv += board[r - distance][c - distance];
+        }
 
-                String nToken = tokenizer.nextToken();
-                ins.add(nToken);
+        return rv;
+    }
+
+    private static int doTc(int[][] board, int n, int m) {
+        int rv = 0;
+
+        for (int r = 0; r < n; r++) {
+            for (int c = 0; c < n; c++) {
+                rv = Math.max(rv, doCrossWay(board, n, m, r, c));
+                rv = Math.max(rv, doDiagWay(board, n, m, r, c));
             }
         }
 
         return rv;
     }
 
-    private static void processIns(List<Integer> code, List<String> ins) {
-        String insCode = ins.get(0);
-
-        int idx = Integer.parseInt(ins.get(1));
-        int n = Integer.parseInt(ins.get(2));
-
-        if (insCode.equals("I")) {
-            for (int itemIdx = 0; itemIdx < n; itemIdx++) {
-                code.add(idx++, Integer.parseInt(ins.get(itemIdx + 3)));
-            }
-        }
-        if (insCode.equals("D")) {
-            for (int deleteIdx = 0; deleteIdx < n; deleteIdx++) {
-                code.remove(idx);
-            }
-        }
-    }
-
     public static void main(String[] args) throws IOException {
+
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(System.out));
 
-        StringTokenizer tokenizer;
-        for (int tcIdx = 0; tcIdx < N_TC; tcIdx++) {
-            int codeLength = Integer.parseInt(reader.readLine().trim());
+        StringTokenizer tokenizer = new StringTokenizer(reader.readLine());
+        StringBuilder builder = new StringBuilder();
 
+        int N_TC = Integer.parseInt(tokenizer.nextToken());
+
+        for (int tc = 0; tc < N_TC; tc++) {
             tokenizer = new StringTokenizer(reader.readLine());
-            List<Integer> code = new ArrayList<>();
-            while (tokenizer.hasMoreTokens()) {
-                code.add(Integer.parseInt(tokenizer.nextToken()));
+
+            int n = Integer.parseInt(tokenizer.nextToken());
+            int m = Integer.parseInt(tokenizer.nextToken());
+
+            int[][] board = new int[n][n];
+
+            for (int r = 0; r < n; r++) {
+                tokenizer = new StringTokenizer(reader.readLine());
+
+                for (int c = 0; c < n; c++) {
+                    board[r][c] = Integer.parseInt(tokenizer.nextToken());
+                }
             }
 
-            if (code.size() != codeLength) {
-                System.out.println("error");
-                return;
-            }
-
-            int nIns = Integer.parseInt(reader.readLine());
-            String compIns = reader.readLine().trim();
-
-            List<List<String>> insArr = parseIns(nIns, compIns);
-            for (List<String> ins: insArr) {
-                processIns(code, ins);
-            }
-
-            stringBuilder.append("#" + (tcIdx + 1));
-            for (int idx = 0; idx < 10; idx++) {
-                stringBuilder.append(" " + code.get(idx));
-            }
-            stringBuilder.append("\n");
+            builder.append("#" + (tc + 1) + " " + doTc(board, n, m)).append("\n");
         }
 
-        writer.write(stringBuilder.toString());
+        writer.write(builder.toString());
         writer.flush();
     }
 }
