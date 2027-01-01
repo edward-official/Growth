@@ -3,27 +3,31 @@ import java.util.StringTokenizer;
 
 public class Solution {
 
-    private static String doTc(int[][] board, int width) {
-        StringBuilder builder = new StringBuilder();
+    private static int doTc(int[] arr1, int[] arr2) {
+        int rv = 0;
 
-        for (int offset = 0; offset < width; offset++) {
-            for (int idx = 0; idx < width; idx++) {
-                builder.append(board[width - 1 - idx][offset]);
-            }
-            builder.append(" ");
+        int[] a1 = arr1;
+        int[] a2 = arr2;
 
-            for (int idx = 0; idx < width; idx++) {
-                builder.append(board[width - 1 - offset][width - 1 - idx]);
-            }
-            builder.append(" ");
-
-            for (int idx = 0; idx < width; idx++) {
-                builder.append(board[idx][width - 1 - offset]);
-            }
-            builder.append("\n");
+        if (arr1.length > arr2.length) {
+            a1 = arr2;
+            a2 = arr1;
         }
 
-        return builder.toString();
+        int n1 = a1.length;
+        int n2 = a2.length;
+
+        for (int offset = 0; offset <= n2 - n1; offset++) {
+            int tmp = 0;
+
+            for (int idx = 0; idx < n1; idx++) {
+                tmp += a1[idx] * a2[idx + offset];
+            }
+
+            rv = Math.max(rv, tmp);
+        }
+
+        return rv;
     }
 
     public static void main(String[] args) throws IOException {
@@ -36,19 +40,25 @@ public class Solution {
         int N_TC = Integer.parseInt(reader.readLine());
 
         for (int tc = 0; tc < N_TC; tc++) {
-            int width = Integer.parseInt(reader.readLine());
+            tokenizer = new StringTokenizer(reader.readLine());
 
-            int board[][] = new int[width][width];
-            for (int r = 0; r < width; r++) {
-                tokenizer = new StringTokenizer(reader.readLine());
+            int n1 = Integer.parseInt(tokenizer.nextToken());
+            int n2 = Integer.parseInt(tokenizer.nextToken());
 
-                for (int c = 0; c < width; c++) {
-                    board[r][c] = Integer.parseInt(tokenizer.nextToken());
-                }
+            int[] arr1 = new int[n1];
+            int[] arr2 = new int[n2];
+
+            tokenizer = new StringTokenizer(reader.readLine());
+            for (int idx = 0; idx < n1; idx++) {
+                arr1[idx] = Integer.parseInt(tokenizer.nextToken());
             }
 
-            builder.append("#" + (tc + 1)).append("\n");
-            builder.append(doTc(board, width));
+            tokenizer = new StringTokenizer(reader.readLine());
+            for (int idx = 0; idx < n2; idx++) {
+                arr2[idx] = Integer.parseInt(tokenizer.nextToken());
+            }
+
+            builder.append("#" + (tc + 1) + " " + doTc(arr1, arr2)).append("\n");
         }
 
         writer.write(builder.toString());
