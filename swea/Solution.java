@@ -3,85 +3,52 @@ import java.util.StringTokenizer;
 
 public class Solution {
 
-    private static int doCrossWay(int[][] board, int n, int m, int r, int c) {
-        int rv = -board[r][c];
+    private static String doTc(int[][] board, int width) {
+        StringBuilder builder = new StringBuilder();
 
-        int openingR = Math.max(r - m + 1, 0);
-        int closingR = Math.min(r + m - 1, n - 1);
-
-        for (int rIdx = openingR; rIdx <= closingR; rIdx++) {
-            rv += board[rIdx][c];
-        }
-
-        int openingC = Math.max(c - m + 1, 0);
-        int closingC = Math.min(c + m - 1, n - 1);
-
-        for (int cIdx = openingC; cIdx <= closingC; cIdx++) {
-            rv += board[r][cIdx];
-        }
-
-        return rv;
-    }
-
-    private static boolean isGood(int n, int r, int c) {
-        if (r < 0 || r >= n) return false;
-        if (c < 0 || c >= n) return false;
-        return true;
-    }
-
-    private static int doDiagWay(int[][] board, int n, int m, int r, int c) {
-        int rv = board[r][c];
-
-        for (int distance = 1; distance < m; distance++) {
-            if (isGood(n, r + distance, c + distance)) rv += board[r + distance][c + distance];
-            if (isGood(n, r + distance, c - distance)) rv += board[r + distance][c - distance];
-            if (isGood(n, r - distance, c + distance)) rv += board[r - distance][c + distance];
-            if (isGood(n, r - distance, c - distance)) rv += board[r - distance][c - distance];
-        }
-
-        return rv;
-    }
-
-    private static int doTc(int[][] board, int n, int m) {
-        int rv = 0;
-
-        for (int r = 0; r < n; r++) {
-            for (int c = 0; c < n; c++) {
-                rv = Math.max(rv, doCrossWay(board, n, m, r, c));
-                rv = Math.max(rv, doDiagWay(board, n, m, r, c));
+        for (int offset = 0; offset < width; offset++) {
+            for (int idx = 0; idx < width; idx++) {
+                builder.append(board[width - 1 - idx][offset]);
             }
+            builder.append(" ");
+
+            for (int idx = 0; idx < width; idx++) {
+                builder.append(board[width - 1 - offset][width - 1 - idx]);
+            }
+            builder.append(" ");
+
+            for (int idx = 0; idx < width; idx++) {
+                builder.append(board[idx][width - 1 - offset]);
+            }
+            builder.append("\n");
         }
 
-        return rv;
+        return builder.toString();
     }
 
     public static void main(String[] args) throws IOException {
-
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(System.out));
 
-        StringTokenizer tokenizer = new StringTokenizer(reader.readLine());
+        StringTokenizer tokenizer;
         StringBuilder builder = new StringBuilder();
 
-        int N_TC = Integer.parseInt(tokenizer.nextToken());
+        int N_TC = Integer.parseInt(reader.readLine());
 
         for (int tc = 0; tc < N_TC; tc++) {
-            tokenizer = new StringTokenizer(reader.readLine());
+            int width = Integer.parseInt(reader.readLine());
 
-            int n = Integer.parseInt(tokenizer.nextToken());
-            int m = Integer.parseInt(tokenizer.nextToken());
-
-            int[][] board = new int[n][n];
-
-            for (int r = 0; r < n; r++) {
+            int board[][] = new int[width][width];
+            for (int r = 0; r < width; r++) {
                 tokenizer = new StringTokenizer(reader.readLine());
 
-                for (int c = 0; c < n; c++) {
+                for (int c = 0; c < width; c++) {
                     board[r][c] = Integer.parseInt(tokenizer.nextToken());
                 }
             }
 
-            builder.append("#" + (tc + 1) + " " + doTc(board, n, m)).append("\n");
+            builder.append("#" + (tc + 1)).append("\n");
+            builder.append(doTc(board, width));
         }
 
         writer.write(builder.toString());
